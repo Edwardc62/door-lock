@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Door Lock</title>
+    <!-- Visitor counts for the public demo (no cookies). count.js skips localhost, so development isn't counted. -->
+    <script data-goatcounter="https://edwardchen.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+    <script type="module" crossorigin src="../assets/app-BWHmb9Yk.js"></script>
+    <link rel="stylesheet" crossorigin href="../assets/app-D4hdemO7.css">
+  </head>
+  <body>
+    <!-- On a computer the app sits in a phone-shaped frame, to show it's made for phones.
+         On a phone the frame and its status bar disappear (style.css). -->
+    <div class="phone">
+      <div id="phone-screen" class="phone-screen">
+        <div class="phone-status" aria-hidden="true">
+          <span id="phone-time" class="phone-time"></span>
+          <span class="phone-island"></span>
+          <span class="phone-icons">
+            <svg viewBox="0 0 18 12" width="18" height="12">
+              <rect x="0" y="8" width="3" height="4" rx="1" />
+              <rect x="5" y="5" width="3" height="7" rx="1" />
+              <rect x="10" y="2.5" width="3" height="9.5" rx="1" />
+              <rect x="15" y="0" width="3" height="12" rx="1" />
+            </svg>
+            <svg viewBox="0 0 16 12" width="16" height="12">
+              <path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.3-1.4A10.6 10.6 0 0 0 8 .2 10.6 10.6 0 0 0 .7 3.2L2 4.6a8.6 8.6 0 0 1 6-2.4Z" />
+              <path d="M8 5.6c1.4 0 2.6.5 3.6 1.4L12.9 5.6A7.3 7.3 0 0 0 8 3.6a7.3 7.3 0 0 0-4.9 2l1.3 1.4c1-.9 2.2-1.4 3.6-1.4Z" />
+              <path d="M8 9c.5 0 1 .2 1.3.5L8 11 6.7 9.5C7 9.2 7.5 9 8 9Z" />
+            </svg>
+            <svg viewBox="0 0 26 12" width="26" height="12">
+              <rect x="0.5" y="0.5" width="22" height="11" rx="3" fill="none" stroke="currentColor" />
+              <rect x="2.5" y="2.5" width="16" height="7" rx="1.5" />
+              <rect x="24" y="4" width="1.5" height="4" rx="0.75" />
+            </svg>
+          </span>
+        </div>
+    <main id="main-page" class="app">
+      <header class="app-header">
+        <h1>Door Lock</h1>
+        <span id="mode-badge" class="mode-badge">Demo mode · simulated lock</span>
+      </header>
+
+      <p id="demo-guide" class="demo-guide">
+        This is a demo with a pretend lock. Try <strong>Unlock</strong>, then open and close the door, or add a
+        fingerprint.
+      </p>
+
+      <div class="connection-row">
+        <button id="connect-button" class="connect-button" type="button">Connect to lock</button>
+        <p id="connection-message" class="connection-message" role="status"></p>
+      </div>
+
+      <section class="card status-card" aria-live="polite">
+        <div id="status-icon" class="status-icon" aria-hidden="true"></div>
+        <p id="status-text" class="status-text">Locked</p>
+        <p id="status-detail" class="status-detail"></p>
+        <p id="door-status" class="door-status" hidden></p>
+        <p id="door-left-open" class="error door-left-open" role="alert" hidden>
+          ⚠️ The door has been left open. The light on the lock flashes red until it closes.
+        </p>
+        <button id="demo-door-button" class="preset-button demo-door-button" type="button" hidden>Open the door</button>
+        <button id="toggle-button" class="toggle-button" type="button">Unlock</button>
+        <p id="command-error" class="error" role="alert" hidden></p>
+      </section>
+
+      <button id="fingerprints-button" class="fingerprints-button" type="button">
+        <span class="fingerprints-button-icon" aria-hidden="true">👆</span>
+        <span class="fingerprints-button-text">
+          <strong>Fingerprints</strong>
+          <span id="fingerprints-button-detail">Unlock with a finger · add or remove</span>
+        </span>
+        <span class="fingerprints-button-arrow" aria-hidden="true">›</span>
+      </button>
+
+      <section class="card">
+        <h2>Auto-relock</h2>
+        <label class="field field-inline">
+          <input id="auto-relock" type="checkbox" />
+          <span>Lock again when the door closes</span>
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>Left-open alert</h2>
+        <label class="field field-inline">
+          <input id="door-alert" type="checkbox" />
+          <span>Alert me if the door is left open for</span>
+          <select id="door-alert-minutes" aria-label="Minutes before the alert"></select>
+        </label>
+        <label id="door-alert-notify-field" class="field field-inline">
+          <input id="door-alert-notify" type="checkbox" />
+          <span>Also send a notification</span>
+        </label>
+        <p id="door-alert-notify-message" class="hint" role="status"></p>
+      </section>
+
+      <section class="card">
+        <h2>Activity</h2>
+        <p id="activity-empty" class="hint">No activity yet. Lock or unlock the door to see it here.</p>
+        <ol id="activity-list" class="activity-list"></ol>
+        <p class="hint">The last 10 events. Clears when you reload or connect.</p>
+      </section>
+
+      <p id="save-message" class="save-message" role="status"></p>
+    </main>
+
+    <main id="fingerprints-page" class="app" hidden>
+      <header class="app-header">
+        <h1>Fingerprints</h1>
+        <button id="fingerprints-back-button" class="connect-button" type="button">Back</button>
+      </header>
+      <p class="hint fp-intro">Up to 2 fingerprints. Each one takes 4 touches of the same finger.</p>
+
+      <section id="fp-not-connected" class="card">
+        <h2>Connect to your lock first</h2>
+        <p class="hint">Fingerprints are saved on the lock itself. Go back and press Connect to lock.</p>
+      </section>
+
+      <section id="fp-list-card" class="card" hidden>
+        <h2>Saved fingerprints <span id="fp-count" class="fp-count"></span></h2>
+        <p id="fp-loading" class="hint">Asking the lock…</p>
+        <ul id="fp-list" class="fp-list"></ul>
+        <p id="fp-notice" class="hint" role="status"></p>
+      </section>
+
+      <section id="fp-name-card" class="card" hidden>
+        <h2>Add a fingerprint</h2>
+        <form id="fp-name-form" novalidate>
+          <label class="field">
+            <span>Name</span>
+            <input id="fp-name" type="text" maxlength="20" autocomplete="off" placeholder="e.g. Edward, right thumb" />
+          </label>
+          <p id="fp-name-error" class="error" role="alert" hidden></p>
+          <div class="fp-buttons">
+            <button id="fp-name-cancel" class="connect-button" type="button">Cancel</button>
+            <button id="fp-start" class="toggle-button fp-primary" type="submit">Start scanning</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="fp-progress-card" class="card fp-progress-card" hidden aria-live="polite">
+        <h2 id="fp-progress-title">Adding</h2>
+        <ol id="fp-steps" class="fp-steps" aria-label="Scans"></ol>
+        <p id="fp-instruction" class="fp-instruction"></p>
+        <p id="fp-tip" class="hint"></p>
+        <button class="fp-demo-touch" type="button" hidden>👆 Touch the sensor (demo)</button>
+        <div class="fp-buttons">
+          <button id="fp-cancel" class="connect-button" type="button">Cancel</button>
+          <button id="fp-done" class="toggle-button fp-primary" type="button" hidden>Done</button>
+        </div>
+      </section>
+
+      <section id="fp-test-card" class="card" hidden>
+        <h2>Test a finger</h2>
+        <p id="fp-last-touch" class="fp-last-touch" aria-live="polite">Touch the sensor to check whether the lock recognises it.</p>
+        <button class="fp-demo-touch" type="button" hidden>👆 Touch the sensor (demo)</button>
+        <p class="hint">A recognised finger unlocks the door when it's closed.</p>
+      </section>
+    </main>
+      </div>
+    </div>
+  </body>
+</html>
